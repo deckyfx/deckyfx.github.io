@@ -20,6 +20,7 @@ It wasn't worth fixing. It was worth replacing.
 I wanted something that would just work for a personal profile + blog. No backend, no CMS, no database. Markdown files, a build step, and a static output I can drop on Cloudflare Pages.
 
 Astro fits that perfectly:
+
 - **Zero JS by default** — ships no JavaScript unless you ask for it
 - **Content Collections** — built-in Markdown support with typed frontmatter
 - **Fast builds** — especially with Bun as the runtime

@@ -1,0 +1,39 @@
+---
+import type { FeaturedProject } from '../data/projects';
+import PhotoStack from './PhotoStack.astro';
+
+interface Props {
+  project: FeaturedProject;
+  /** The first card spans the page and carries the page's largest image. */
+  lead?: boolean;
+  flip?: boolean;
+}
+
+const { project, lead = false, flip = false } = Astro.props;
+---
+
+<article
+  class:list={[
+    'group relative grid content-start gap-5',
+    lead && 'lg:grid-cols-[1.9fr_1fr] lg:items-center lg:gap-12',
+  ]}
+>
+  <PhotoStack
+    shots={lead ? project.shots : project.shots.slice(0, 2)}
+    hue={project.hue}
+    sizes={lead ? '(min-width: 1024px) 45rem, 80vw' : '(min-width: 768px) 33rem, 80vw'}
+    priority={lead}
+    flip={flip}
+  />
+  <div>
+    <h3 class:list={['font-semibold tracking-tight', lead ? 'text-3xl lg:text-4xl' : 'text-2xl']}>
+      <a
+        href={`/portfolio#${project.slug}`}
+        class="group-hover:text-brand after:absolute after:inset-0"
+      >
+        {project.name}
+      </a>
+    </h3>
+    <p class="text-soft mt-2">{lead ? project.description : project.pitch}</p>
+  </div>
+</article>

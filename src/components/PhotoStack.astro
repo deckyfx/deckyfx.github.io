@@ -1,0 +1,333 @@
+---
+import { Maximize2, X } from '@lucide/astro';
+import { Image } from 'astro:assets';
+import type { Shot } from '../data/projects';
+
+interface Props {
+  /** Two to four pictures; the first lies on top. */
+  shots: Shot[];
+  /** OKLCH hue of the surface the prints lie on. */
+  hue: number;
+  /** The `sizes` of one print. */
+  sizes: string;
+  /** Set on the stack that holds the page's largest visible image. */
+  priority?: boolean;
+  /** Leans the pile the other way, so neighbours don't look stamped. */
+  flip?: boolean;
+  /**
+   * What the pictures are of. Given a name, a click moves the top print to the back and a second
+   * button enlarges it. Leave it out where the pile sits inside a link.
+   */
+  name?: string;
+}
+
+const { shots, hue, sizes, priority = false, flip = false, name } = Astro.props;
+---
+
+<photo-stack class:list={['stack', { flip }]} style={`--hue: ${hue}`}>
+  {shots.map((shot, index) => (
+    <div class="print" data-pos={index + 1} data-full={name && shot.src.src}>
+      <Image
+        src={shot.src}
+        alt={shot.alt}
+        widths={[400, 640, 900, 1280, 1700]}
+        sizes={sizes}
+        loading={priority ? 'eager' : 'lazy'}
+        fetchpriority={priority && index === 0 ? 'high' : undefined}
+      />
+    </div>
+  ))}
+  {name && (
+    <>
+      <button type="button" class="shuffle" hidden>
+        <span class="sr-only">Next picture of {name}</span>
+      </button>
+      <button type="button" class="enlarge" hidden>
+        <Maximize2 size={18} aria-hidden="true" />
+        <span class="sr-only">Enlarge the top picture of {name}</span>
+      </button>
+      <p class="sr-only" aria-live="polite" />
+      <dialog class="viewer" closedby="any" aria-label={`Picture of ${name}`}>
+        <form method="dialog">
+          <button class="close">
+            <X size={22} aria-hidden="true" />
+            <span class="sr-only">Close</span>
+          </button>
+        </form>
+        <div class="scroller" tabindex="0" role="group" aria-label="Enlarged picture">
+          <img alt="" />
+        </div>
+      </dialog>
+    </>
+  )}
+</photo-stack>
+
+<script>
+  /** A pile of prints: click to move the top one to the back, or enlarge it. */
+  class PhotoStack extends HTMLElement {
+    private moving = false;
+
+    connectedCallback(): void {
+      const shuffle = this.querySelector<HTMLButtonElement>('.shuffle');
+      const enlarge = this.querySelector<HTMLButtonElement>('.enlarge');
+      if (!shuffle || !enlarge) return;
+      // Both need this script, so they stay hidden without it.
+      shuffle.hidden = false;
+      enlarge.hidden = false;
+      shuffle.addEventListener('click', () => void this.shuffle());
+      enlarge.addEventListener('click', () => this.enlarge());
+
+      const viewer = this.querySelector('dialog');
+      if (viewer && !('closedBy' in HTMLDialogElement.prototype)) {
+        // Browsers without `closedby`: a backdrop click targets the dialog but falls outside its box.
+        viewer.addEventListener('click', (event) => {
+          if (event.target !== viewer) return;
+          const box = viewer.getBoundingClientRect();
+          const inside =
+            event.clientX >= box.left &&
+            event.clientX <= box.right &&
+            event.clientY >= box.top &&
+            event.clientY <= box.bottom;
+          if (!inside) viewer.close();
+        });
+      }
+    }
+
+    private get prints(): HTMLElement[] {
+      return [...this.querySelectorAll<HTMLElement>('.print')].sort(
+        (a, b) => Number(a.dataset.pos) - Number(b.dataset.pos),
+      );
+    }
+
+    private async shuffle(): Promise<void> {
+      if (this.moving) return;
+      this.moving = true;
+      const prints = this.prints;
+      const top = prints[0];
+      const lean = this.classList.contains('flip') ? 1 : -1;
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      // Slide the top print clear of the pile, then let it drop in behind the others.
+      if (top && !still) {
+        const out = top.animate(
+          { translate: `${lean * 45}% 12%`, rotate: `${lean * 9}deg` },
+          { duration: 220, easing: 'ease-out', fill: 'forwards' },
+        );
+        await out.finished;
+        out.commitStyles();
+        out.cancel();
+      }
+
+      prints.forEach((print, index) => {
+        print.dataset.pos = String(index === 0 ? prints.length : index);
+      });
+      if (top && !still) {
+        // Read a layout value so the drop starts from where the slide ended.
+        void top.offsetWidth;
+        top.style.removeProperty('translate');
+        top.style.removeProperty('rotate');
+      }
+
+      const status = this.querySelector('[aria-live]');
+      if (status) status.textContent = this.prints[0]?.querySelector('img')?.alt ?? '';
+      this.moving = false;
+    }
+
+    private enlarge(): void {
+      const top = this.prints[0];
+      const viewer = this.querySelector('dialog');
+      const picture = viewer?.querySelector('img');
+      if (!top?.dataset.full || !viewer || !picture) return;
+      picture.src = top.dataset.full;
+      picture.alt = top.querySelector('img')?.alt ?? '';
+      viewer.showModal();
+    }
+  }
+
+  customElements.define('photo-stack', PhotoStack);
+</script>
+
+<style>
+  .stack {
+    --lean: 1;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    padding: clamp(1.25rem, 5%, 3rem);
+    /* Room for the front print, which hangs below the others. */
+    padding-bottom: calc(clamp(1.25rem, 5%, 3rem) + 11.5%);
+    border-radius: 1.25rem;
+    background: light-dark(oklch(92% 0.06 var(--hue)), oklch(38% 0.06 var(--hue)));
+  }
+
+  .flip {
+    --lean: -1;
+  }
+
+  .print {
+    grid-area: 1 / 1;
+    place-self: start;
+    width: 84%;
+    padding: 0.5rem 0.5rem 1.5rem;
+    border-radius: 3px;
+    background: oklch(99.5% 0.003 90);
+    box-shadow:
+      0 0 0 1px oklch(25% 0.04 var(--hue) / 0.08),
+      0 2px 4px oklch(25% 0.05 var(--hue) / 0.18),
+      0 1.1rem 2rem -0.8rem oklch(25% 0.08 var(--hue) / 0.45);
+    /* 19% of a print is the free width beside it, so 0% is the left edge and 19% the right. */
+    rotate: calc(var(--turn) * var(--lean));
+    translate: calc(9.5% + (var(--x) - 9.5%) * var(--lean)) var(--y);
+  }
+
+  .print :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top left;
+  }
+
+  .print[data-pos='1'] {
+    --turn: -1.6deg;
+    --x: 0%;
+    --y: 20%;
+    z-index: 3;
+  }
+
+  .print[data-pos='2'] {
+    --turn: 2.6deg;
+    --x: 19%;
+    --y: 0%;
+    z-index: 2;
+  }
+
+  .print[data-pos='3'] {
+    --turn: -5deg;
+    --x: 0%;
+    --y: 3%;
+    z-index: 1;
+  }
+
+  .print[data-pos='4'] {
+    --turn: 6deg;
+    --x: 16%;
+    --y: 5%;
+    z-index: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .print {
+      transition:
+        rotate 350ms cubic-bezier(0.2, 0.9, 0.3, 1.15),
+        translate 350ms cubic-bezier(0.2, 0.9, 0.3, 1.15);
+    }
+  }
+
+  /* The pile spreads when its card, or the pile itself, is pointed at. */
+  @media (hover: hover) {
+    :is(.stack:hover, :global(.group:hover) .stack) {
+      & .print[data-pos='1'] {
+        --turn: 0deg;
+        --x: -1%;
+        --y: 21.5%;
+      }
+
+      & .print[data-pos='2'] {
+        --turn: 4deg;
+        --x: 20.5%;
+        --y: -2%;
+      }
+
+      & .print[data-pos='3'] {
+        --turn: -7deg;
+        --x: -3%;
+        --y: 0%;
+      }
+
+      & .print[data-pos='4'] {
+        --turn: 8deg;
+        --x: 18%;
+        --y: 4%;
+      }
+    }
+  }
+
+  .shuffle {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    border-radius: inherit;
+    cursor: pointer;
+  }
+
+  .enlarge,
+  .close {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    background: var(--color-page);
+    color: var(--color-ink);
+    box-shadow: 0 2px 8px oklch(20% 0.03 265 / 0.3);
+    cursor: pointer;
+
+    &:hover {
+      color: var(--color-brand);
+    }
+  }
+
+  .enlarge {
+    position: absolute;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    z-index: 5;
+  }
+
+  .flip .enlarge {
+    right: auto;
+    left: 0.75rem;
+  }
+
+  :is(.shuffle, .enlarge)[hidden] {
+    display: none;
+  }
+
+  .viewer {
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    overflow: visible;
+    border-radius: 0.5rem;
+    background: oklch(99.5% 0.003 90);
+
+    &::backdrop {
+      background: oklch(20% 0.02 265 / 0.8);
+    }
+
+    & .close {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      z-index: 1;
+    }
+
+    & .scroller {
+      max-width: calc(100vw - 2rem);
+      max-height: calc(100dvh - 2rem);
+      overflow: auto;
+      border-radius: inherit;
+    }
+
+    /* As large as the window allows; on a phone it stays readable and scrolls sideways. */
+    & img {
+      display: block;
+      width: max(44rem, min(100vw - 2rem, (100dvh - 2rem) * 1.6));
+      max-width: none;
+      height: auto;
+    }
+  }
+</style>

@@ -1,0 +1,7 @@
+[fmt]
+printWidth = 100
+singleQuote = true
+ignorePatterns = ["HANDOVER.md", "dist", ".astro", "bun.lock"]
+
+[lint]
+ignorePatterns = ["dist", ".astro"]

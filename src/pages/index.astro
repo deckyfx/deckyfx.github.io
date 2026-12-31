@@ -1,104 +1,58 @@
 ---
+import { ArrowRight } from '@lucide/astro';
+import PostList from '../components/PostList.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import { getPosts } from '../data/posts';
+import { featured } from '../data/projects';
 import Layout from '../layouts/Layout.astro';
 
-const projects = [
-  {
-    name: 'react-native-printer',
-    url: 'https://github.com/deckyfx/react-native-printer',
-    desc: 'React Native ESC/POS printer module',
-    stars: '⭐⭐⭐',
-  },
-  {
-    name: 'dioxus-ipc-bridge',
-    url: 'https://github.com/deckyfx/dioxus-ipc-bridge',
-    desc: 'Rust lib for HTTP-like IPC bridge in Dioxus',
-    stars: '⭐⭐',
-  },
-  {
-    name: 'dioxus-react-integration',
-    url: 'https://github.com/deckyfx/dioxus-react-integration',
-    desc: 'Develop Dioxus apps using React JS',
-    stars: '⭐⭐',
-  },
-  {
-    name: 'ragnarok-online',
-    url: 'https://github.com/deckyfx/ragnarok-online',
-    desc: 'Dockerized Ragnarok Online private server stack',
-    stars: '⭐⭐',
-  },
-  {
-    name: 'manga-reader',
-    url: 'https://github.com/deckyfx/manga-reader',
-    desc: 'Manga Reader with OCR + Translation',
-    stars: '⭐',
-  },
-  {
-    name: 'insomnia-client',
-    url: 'https://github.com/deckyfx/insomnia-client',
-    desc: 'CLI HTTP client compatible with Insomnia YAML',
-    stars: '',
-  },
-  {
-    name: 'anpan-os',
-    url: 'https://github.com/deckyfx/anpan-os',
-    desc: 'CasaOS alternative powered by Bun',
-    stars: '',
-  },
-  {
-    name: 'agenthub',
-    url: 'https://github.com/deckyfx/agenthub',
-    desc: 'AI agent fleet dashboard',
-    stars: '',
-  },
-];
+const posts = (await getPosts()).slice(0, 3);
+const [lead, ...rest] = featured;
 ---
 
-<Layout title="Decky FX — Developer">
-  <!-- Bio -->
-  <section class="mb-16">
-    <h1 class="text-3xl font-bold mb-3 tracking-tight">Hey, I'm Decky 👋</h1>
-    <p class="text-zinc-400 text-lg leading-relaxed max-w-xl">
-      Full-stack developer and builder. I work across the stack — TypeScript, Rust, mobile, and
-      infrastructure. I build tools that scratch my own itch and occasionally ship them to GitHub.
-    </p>
-    <div class="flex gap-4 mt-6 text-sm">
-      <a
-        href="https://github.com/deckyfx"
-        target="_blank"
-        rel="noopener"
-        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 transition-colors text-zinc-200"
-      >
+<Layout title="Decky FX">
+  <section class="shell pt-14 pb-14 sm:pt-20">
+    <h1 class="max-w-[18ch] text-[clamp(2.5rem,1.5rem+4.2vw,5rem)] leading-[1.05] font-semibold tracking-tight">
+      I build the software my home server runs.
+    </h1>
+    <p class="text-soft mt-6 max-w-[58ch] text-xl leading-relaxed">
+      I’m Decky, a full-stack developer working in TypeScript, Rust and mobile. I make tools that
+      scratch my own itch, and ship them to{' '}
+      <a class="link" href="https://github.com/deckyfx">
         GitHub
       </a>
-      <a
-        href="/blog"
-        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-zinc-700 hover:border-zinc-500 transition-colors text-zinc-300"
-      >
-        Read the blog →
-      </a>
-    </div>
+      .
+    </p>
   </section>
 
-  <!-- Projects -->
-  <section>
-    <h2 class="text-sm font-semibold uppercase tracking-widest text-zinc-500 mb-6">Projects</h2>
-    <div class="grid gap-3">
-      {projects.map((p) => (
-        <a
-          href={p.url}
-          target="_blank"
-          rel="noopener"
-          class="group flex items-start justify-between p-4 rounded-xl border border-zinc-800 hover:border-zinc-600 bg-zinc-900/50 hover:bg-zinc-900 transition-all"
-        >
-          <div>
-            <div class="font-mono text-sm font-medium text-zinc-200 group-hover:text-white transition-colors">
-              {p.name}
-            </div>
-            <div class="text-sm text-zinc-500 mt-0.5">{p.desc}</div>
-          </div>
-          {p.stars && <span class="text-sm shrink-0 ml-4 mt-0.5">{p.stars}</span>}
-        </a>
+  <section class="shell" aria-labelledby="projects">
+    <h2 id="projects" class="sr-only">
+      Projects
+    </h2>
+    <ProjectCard project={lead!} lead />
+    <div class="mt-16 grid gap-x-10 gap-y-14 md:grid-cols-2">
+      {rest.map((project, index) => (
+        <ProjectCard project={project} flip={index % 3 === 0} />
       ))}
     </div>
+    <p class="mt-12">
+      <a class="link inline-flex items-center gap-2 py-2" href="/portfolio">
+        All projects
+        <ArrowRight size={18} aria-hidden="true" />
+      </a>
+    </p>
+  </section>
+
+  <section class="shell mt-20" aria-labelledby="writing">
+    <h2 id="writing" class="mb-6 text-3xl font-semibold tracking-tight">
+      From the blog
+    </h2>
+    <PostList posts={posts} />
+    <p class="mt-8">
+      <a class="link inline-flex items-center gap-2 py-2" href="/blog">
+        All posts
+        <ArrowRight size={18} aria-hidden="true" />
+      </a>
+    </p>
   </section>
 </Layout>

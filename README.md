@@ -1,43 +1,26 @@
-# Astro Starter Kit: Minimal
+# decky.win
+
+My personal site and blog, built with [Astro](https://astro.build) and Tailwind CSS, with
+[Bun](https://bun.com) 1.5 as the toolchain.
 
 ```sh
-bun create astro@latest -- --template minimal
+bun install
+bun run dev        # http://localhost:4321
+bun run build      # static site in dist/
+bun run verify     # everything CI checks: format, lint, types, build
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+| Command         | What it does                                                            |
+| --------------- | ----------------------------------------------------------------------- |
+| `bun run fmt`   | Formats the project with `bun fmt` (`.astro` files go through Prettier) |
+| `bun run lint`  | Runs `bun lint`; any warning fails                                      |
+| `bun run check` | Type-checks `.ts` and `.astro` files with `bun check`                   |
 
-## 🚀 Project Structure
+## Where things are
 
-Inside of your Astro project, you'll see the following folders and files:
+- `src/content/blog/`: posts, as `.md` or `.mdx`. Set `draft: true` to keep one off the site.
+- `src/data/projects.ts`: the featured projects, their screenshots and the other repositories.
+- `src/assets/projects/`: the screenshots. Astro makes the smaller sizes at build time.
+- `src/components/PhotoStack.astro`: the pile of photo prints the screenshots are shown in.
 
-```text
-/
-├── public/
-├── src/
-│   └── pages/
-│       └── index.astro
-└── package.json
-```
-
-Astro looks for `.astro` or `.md` files in the `src/pages/` directory. Each page is exposed as a route based on its file name.
-
-There's nothing special about `src/components/`, but that's where we like to put any Astro/React/Vue/Svelte/Preact components.
-
-Any static assets, like images, can be placed in the `public/` directory.
-
-## 🧞 Commands
-
-All commands are run from the root of the project, from a terminal:
-
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `bun install`             | Installs dependencies                            |
-| `bun dev`             | Starts local dev server at `localhost:4321`      |
-| `bun build`           | Build your production site to `./dist/`          |
-| `bun preview`         | Preview your build locally, before deploying     |
-| `bun astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `bun astro -- --help` | Get help using the Astro CLI                     |
-
-## 👀 Want to learn more?
-
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+Pushing to `master` deploys to GitHub Pages.

@@ -22,3 +22,7 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# type check cache
+*.tsbuildinfo
+transfers/

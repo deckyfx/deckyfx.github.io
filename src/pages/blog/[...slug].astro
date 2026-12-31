@@ -1,48 +1,61 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { ArrowLeft } from '@lucide/astro';
+import { render } from 'astro:content';
+import { formatDate, getPosts } from '../../data/posts';
 import Layout from '../../layouts/Layout.astro';
 
 export async function getStaticPaths() {
-  const posts = await getCollection('blog', ({ data }) => !data.draft);
-  return posts.map((post) => ({
-    params: { slug: post.id },
-    props: { post },
-  }));
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
 
 const { post } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const sections = headings.filter((heading) => heading.depth === 2);
 ---
 
-<Layout title={`${post.data.title} — Decky FX`} description={post.data.description}>
-  <article>
-    <header class="mb-10">
-      <h1 class="text-3xl font-bold tracking-tight mb-3">{post.data.title}</h1>
-      <div class="flex items-center gap-4 text-sm text-zinc-500">
-        <time>
-          {post.data.date.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
-        </time>
-        {post.data.tags.length > 0 && (
-          <div class="flex gap-2">
-            {post.data.tags.map((tag) => (
-              <span class="px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">{tag}</span>
-            ))}
-          </div>
-        )}
-      </div>
+<Layout title={`${post.data.title} | Decky FX`} description={post.data.description} type="article">
+  <article class="shell pt-14">
+    <header>
+      <time datetime={post.data.date.toISOString()} class="text-soft text-base">
+        {formatDate(post.data.date, 'long')}
+      </time>
+      <h1
+        class="mt-2 max-w-[24ch] text-[clamp(2.25rem,1.5rem+3vw,4rem)] leading-[1.1] font-semibold tracking-tight"
+        style={`view-transition-name: post-${post.id}`}
+      >
+        {post.data.title}
+      </h1>
+      <p class="text-soft mt-4 max-w-[58ch] text-xl">{post.data.description}</p>
     </header>
 
-    <div class="prose prose-invert prose-zinc max-w-none
-      prose-headings:font-semibold prose-headings:tracking-tight
-      prose-a:text-blue-400 prose-a:no-underline hover:prose-a:underline
-      prose-code:text-zinc-300 prose-code:bg-zinc-800 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-code:text-sm prose-code:before:content-none prose-code:after:content-none
-      prose-pre:bg-zinc-900 prose-pre:border prose-pre:border-zinc-800
-    ">
-      <Content />
+    <div class="mt-12 grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-10 lg:grid-cols-[minmax(0,1fr)_15rem]">
+      <div class="post-body prose prose-lg prose-headings:font-semibold prose-headings:tracking-tight">
+        <Content />
+      </div>
+      {sections.length > 1 && (
+        <nav aria-label="In this post" class="order-first text-base lg:order-last">
+          <div class="lg:sticky lg:top-24">
+            <p class="font-semibold">In this post</p>
+            <ul class="mt-2">
+              {sections.map((section) => (
+                <li>
+                  <a class="text-soft hover:text-ink block py-1.5" href={`#${section.slug}`}>
+                    {section.text}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </nav>
+      )}
     </div>
 
-    <footer class="mt-12 pt-6 border-t border-zinc-800">
-      <a href="/blog" class="text-sm text-zinc-500 hover:text-zinc-300 transition-colors">← Back to blog</a>
+    <footer class="border-line mt-16 border-t pt-6">
+      <a href="/blog" class="link inline-flex items-center gap-2 py-2">
+        <ArrowLeft size={18} aria-hidden="true" />
+        All posts
+      </a>
     </footer>
   </article>
 </Layout>

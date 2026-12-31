@@ -1,68 +1,163 @@
 ---
 import '../styles/global.css';
-import { Github, House, BookOpen, User, FolderGit2 } from 'lucide-astro';
+import { Moon, Rss, Sun } from '@lucide/astro';
+import GithubMark from '../components/GithubMark.astro';
 
 interface Props {
   title: string;
   description?: string;
+  /** Absolute or root-relative URL of the picture shown when the page is shared. */
+  image?: string;
+  type?: 'website' | 'article';
 }
 
-const { title, description = 'Personal site of Decky FX — developer, builder, tinkerer.' } = Astro.props;
+const {
+  title,
+  description = 'Decky FX builds self-hosted tools with Bun, TypeScript and Rust.',
+  image,
+  type = 'website',
+} = Astro.props;
 
-const navLinks = [
-  { href: '/', label: 'Home', icon: House },
-  { href: '/about', label: 'About', icon: User },
-  { href: '/portfolio', label: 'Portfolio', icon: FolderGit2 },
-  { href: '/blog', label: 'Blog', icon: BookOpen },
+const nav = [
+  { href: '/portfolio', label: 'Projects' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/about', label: 'About' },
 ];
+
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/(.)\/$/, '$1');
+const canonical = new URL(path, Astro.site);
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <script is:inline>
+      try {
+        if (localStorage.getItem('color-scheme') === 'dark')
+          document.querySelector('meta[name="color-scheme"]').content = 'dark';
+      } catch {}
+    </script>
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title="decky.win" href="/rss.xml" />
+    <link rel="sitemap" href="/sitemap-index.xml" />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+    <meta name="twitter:card" content={image ? 'summary_large_image' : 'summary'} />
   </head>
-  <body class="bg-zinc-950 text-zinc-100 min-h-screen font-sans antialiased">
-    <header class="border-b border-zinc-800">
-      <nav class="max-w-3xl mx-auto px-6 py-4 flex items-center justify-between">
-        <a href="/" class="text-lg font-semibold tracking-tight hover:text-white transition-colors">
-          decky.win
+  <body class="flex min-h-dvh flex-col font-sans text-lg antialiased">
+    <a
+      href="#main"
+      class="bg-ink text-page sr-only z-20 rounded-lg px-4 py-2 focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+    >
+      Skip to content
+    </a>
+
+    <header class="border-line bg-page/80 sticky top-0 z-10 border-b backdrop-blur-lg">
+      <div class="shell flex flex-wrap items-center justify-between gap-x-2 py-3">
+        <a href="/" class="py-1 text-xl font-semibold tracking-tight">
+          decky<span class="text-brand">.win</span>
         </a>
-        <div class="flex gap-1 text-sm text-zinc-400">
-          {navLinks.map(({ href, label, icon: Icon }) => (
-            <a
-              href={href}
-              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-zinc-800 hover:text-white transition-colors"
-            >
-              <Icon size={14} />
-              {label}
-            </a>
-          ))}
-          <a
-            href="https://github.com/deckyfx"
-            target="_blank"
-            rel="noopener"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-zinc-800 hover:text-white transition-colors"
+        <div class="flex items-center text-base sm:gap-2">
+          <nav aria-label="Primary">
+            <ul class="flex sm:gap-2">
+              {nav.map(({ href, label }) => (
+                <li>
+                  <a
+                    href={href}
+                    aria-current={
+                      path === href ? 'page' : path.startsWith(`${href}/`) ? 'true' : undefined
+                    }
+                    class="text-soft hover:text-ink aria-[current]:text-ink aria-[current]:decoration-brand block px-1.5 py-2 decoration-2 underline-offset-8 aria-[current]:font-medium aria-[current]:underline sm:px-3"
+                  >
+                    {label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+          <button
+            id="theme"
+            type="button"
+            class="text-soft hover:bg-panel hover:text-ink grid size-10 cursor-pointer place-items-center rounded-full"
           >
-            <Github size={14} />
-            GitHub
-          </a>
+            <span class="to-dark">
+              <Moon size={20} aria-hidden="true" />
+              <span class="sr-only">Switch to dark theme</span>
+            </span>
+            <span class="to-light">
+              <Sun size={20} aria-hidden="true" />
+              <span class="sr-only">Switch to light theme</span>
+            </span>
+          </button>
         </div>
-      </nav>
+      </div>
     </header>
 
-    <main class="max-w-3xl mx-auto px-6 py-12">
+    <main id="main" class="grow">
       <slot />
     </main>
 
-    <footer class="border-t border-zinc-800 mt-24">
-      <div class="max-w-3xl mx-auto px-6 py-6 text-sm text-zinc-500 text-center">
-        © {new Date().getFullYear()} Decky FX
+    <footer class="border-line mt-24 border-t">
+      <div class="shell text-soft flex flex-wrap items-center justify-between gap-x-8 gap-y-2 py-8 text-base">
+        <p>© {new Date().getFullYear()} Decky FX</p>
+        <div class="flex gap-6">
+          <a class="hover:text-ink inline-flex items-center gap-2 py-2" href="/rss.xml">
+            <Rss size={18} aria-hidden="true" />
+            RSS
+          </a>
+          <a
+            class="hover:text-ink inline-flex items-center gap-2 py-2"
+            href="https://github.com/deckyfx"
+          >
+            <GithubMark />
+            GitHub
+          </a>
+        </div>
       </div>
     </footer>
+
+    <script>
+      const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
+
+      const apply = (dark: boolean) => {
+        if (meta) meta.content = dark ? 'dark' : 'light';
+      };
+
+      document.querySelector('#theme')?.addEventListener('click', () => {
+        const dark = meta?.content !== 'dark';
+        apply(dark);
+        try {
+          if (dark) localStorage.setItem('color-scheme', 'dark');
+          else localStorage.removeItem('color-scheme');
+        } catch {
+          // Storage is blocked: the choice still holds for this page.
+        }
+      });
+
+      // Keep other open tabs in step.
+      window.addEventListener('storage', (event) => {
+        if (event.key === 'color-scheme' || event.key === null) apply(event.newValue === 'dark');
+      });
+    </script>
+
+    <style>
+      .to-light,
+      :global(:root:has(> head > meta[name='color-scheme'][content='dark'])) .to-dark {
+        display: none;
+      }
+
+      :global(:root:has(> head > meta[name='color-scheme'][content='dark'])) .to-light {
+        display: block;
+      }
+    </style>
   </body>
 </html>

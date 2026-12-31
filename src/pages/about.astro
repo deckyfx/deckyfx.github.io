@@ -1,95 +1,162 @@
 ---
+import { Mail } from '@lucide/astro';
+import { Image } from 'astro:assets';
+import avatar from '../assets/avatar.jpg';
+import GithubMark from '../components/GithubMark.astro';
+import YoutubeMark from '../components/YoutubeMark.astro';
+import { links } from '../data/links';
 import Layout from '../layouts/Layout.astro';
+
+const areas = [
+  {
+    title: 'Development',
+    text: 'Building UI bridges, desktop integrations and hardware-level application logic.',
+    tools: 'Kotlin, Java, Rust, Dioxus, TypeScript',
+  },
+  {
+    title: 'Homelab and AI',
+    text: 'Running dedicated Linux servers and hosting private generative AI models on them.',
+    tools: 'Docker, CasaOS, Samba, local LLMs',
+  },
+];
+
+const interests = [
+  'Handheld gaming and classic RPG randomizers',
+  'Catching up on manga and light novels',
+  'Hunting down the spiciest local noodles',
+  'Getting some fresh air on two wheels',
+];
 ---
 
-<Layout title="About Me | Decky Fx">
-  <main class="text-slate-200">
-
-    <!-- Hero Section -->
-    <section class="mb-12 text-center md:text-left md:flex items-center gap-8">
-      <div class="w-24 h-24 bg-gradient-to-tr from-purple-600 to-indigo-500 rounded-2xl mx-auto md:mx-0 flex items-center justify-center text-3xl font-bold text-white shadow-lg shadow-indigo-500/20">
-        DF
+<Layout title="About | Decky FX" description="Decky Fiyemonda, just a weeb who happens to code.">
+  <div class="shell grid gap-x-16 gap-y-10 pt-14 lg:grid-cols-[22rem_1fr] xl:gap-x-24">
+    <header class="grid content-start gap-7 sm:grid-cols-[16rem_1fr] sm:items-center lg:sticky lg:top-24 lg:grid-cols-1 lg:self-start">
+      <a href="#picture" class="photo" aria-label="About my profile picture">
+        <Image
+          src={avatar}
+          alt="Shachiku-chan, a smiling office worker with pink hair and blue eyes"
+          widths={[280, 490]}
+          sizes="20rem"
+          loading="eager"
+          fetchpriority="high"
+        />
+      </a>
+      <div>
+        <h1 class="text-4xl leading-tight font-semibold tracking-tight">Decky Fiyemonda</h1>
+        <p class="text-soft mt-2 text-xl">Just a weeb who happens to code</p>
+        <ul class="mt-4 flex flex-wrap gap-x-6">
+          {links.map((link) => (
+            <li>
+              <a class="link inline-flex items-center gap-2 py-2" href={link.url} rel="me">
+                {link.icon === 'github' && <GithubMark />}
+                {link.icon === 'youtube' && <YoutubeMark />}
+                {link.icon === 'email' && <Mail size={18} aria-hidden="true" />}
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
       </div>
-      <div class="mt-4 md:mt-0">
-        <h1 class="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-white to-slate-400">
-          Decky Fiyemonda
-        </h1>
-        <p class="text-indigo-400 font-medium tracking-wide uppercase text-sm mt-1">
-          Software Developer & Homelab Enthusiast
+    </header>
+
+    <div class="grid gap-14">
+      <div class="grid max-w-[64ch] gap-5 text-xl leading-relaxed">
+        <p>
+          Hey, I’m Decky, often found online as <em>deckyfx</em> or <em>1412</em>. I enjoy building
+          cross-platform tools, bridging frameworks and messing around with low-level logic. If it
+          involves handling raw bytes for thermal printers or linking React to desktop frameworks,
+          I’m probably interested.
+        </p>
+        <p>
+          When I’m off the clock, I pivot from writing code to configuring infrastructure: running a
+          dedicated Linux home server, tinkering with local LLMs, and self-hosting services to keep
+          my data in my own hands.
         </p>
       </div>
-    </section>
 
-    <hr class="border-slate-800 my-8" />
-
-    <!-- Bio / Intro -->
-    <section class="space-y-4 text-slate-400 leading-relaxed">
-      <p>
-        Hey, I'm <strong class="text-slate-200">Decky</strong> (often found online as <em>deckyfx</em>). I'm a developer who enjoys building cross-platform tools, bridging frameworks, and messing around with low-level logic. If it involves handling raw bytes for thermal printers or linking React to desktop frameworks, I'm probably interested.
-      </p>
-      <p>
-        When I'm off the clock, I pivot from writing code to configuring infrastructure—running a dedicated Linux home server, tinkering with local LLMs, and self-hosting services to keep my data in my own hands.
-      </p>
-    </section>
-
-    <!-- Tech Stack & Focus Areas -->
-    <section class="mt-12">
-      <h2 class="text-xl font-bold text-white mb-6 flex items-center gap-2">
-        <span class="w-2 h-2 rounded-full bg-purple-500"></span> What I Do
-      </h2>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-slate-900/50 border border-slate-800 p-5 rounded-xl hover:border-slate-700 transition">
-          <h3 class="text-indigo-400 font-semibold mb-2">Development</h3>
-          <p class="text-sm text-slate-400 mb-4">Building UI bridges, desktop integrations, and hardware-level application logic.</p>
-          <div class="flex flex-wrap gap-2">
-            <span class="px-2 py-1 text-xs bg-slate-800 rounded text-slate-300">Kotlin / Java</span>
-            <span class="px-2 py-1 text-xs bg-slate-800 rounded text-slate-300">Rust / Dioxus</span>
-            <span class="px-2 py-1 text-xs bg-slate-800 rounded text-slate-300">TypeScript / JS</span>
-          </div>
+      <section aria-labelledby="work">
+        <h2 id="work" class="text-3xl font-semibold tracking-tight">
+          What I do
+        </h2>
+        <div class="mt-5 grid gap-x-10 gap-y-8 sm:grid-cols-2">
+          {areas.map((area) => (
+            <div>
+              <h3 class="text-xl font-semibold">{area.title}</h3>
+              <p class="mt-2">{area.text}</p>
+              <p class="text-soft mt-2 text-base">{area.tools}</p>
+            </div>
+          ))}
         </div>
+      </section>
 
-        <div class="bg-slate-900/50 border border-slate-800 p-5 rounded-xl hover:border-slate-700 transition">
-          <h3 class="text-indigo-400 font-semibold mb-2">Homelab & AI</h3>
-          <p class="text-sm text-slate-400 mb-4">Managing dedicated Linux servers and hosting local, private generative AI models.</p>
-          <div class="flex flex-wrap gap-2">
-            <span class="px-2 py-1 text-xs bg-slate-800 rounded text-slate-300">Docker</span>
-            <span class="px-2 py-1 text-xs bg-slate-800 rounded text-slate-300">CasaOS & Samba</span>
-            <span class="px-2 py-1 text-xs bg-slate-800 rounded text-slate-300">Local LLMs</span>
-          </div>
+      <section aria-labelledby="off-duty">
+        <h2 id="off-duty" class="text-3xl font-semibold tracking-tight">
+          Off duty
+        </h2>
+        <ul class="marker:text-brand mt-5 grid list-disc gap-2 pl-5">
+          {interests.map((interest) => (
+            <li>{interest}</li>
+          ))}
+        </ul>
+      </section>
+
+      <section id="picture" aria-labelledby="picture-title">
+        <h2 id="picture-title" class="text-3xl font-semibold tracking-tight">
+          About my profile picture
+        </h2>
+        <div class="mt-5 grid max-w-[64ch] gap-5">
+          <p>
+            That’s Shachiku-chan, from the manga <cite>Survive! Ms. Company Slave</cite>, better
+            known as <cite>Ikinokore! Shachiku-chan</cite> (
+            <span lang="ja">いきのこれ! 社畜ちゃん</span>). It’s written by Vitaone (
+            <span lang="ja">ビタワン</span>,{' '}
+            <a class="link" href="https://x.com/vitaone_">
+              @vitaone_ on Twitter
+            </a>
+            ) and drawn by <span lang="ja">結うき</span>. It started on Twitter in 2014 as a
+            yonkoma, a four-panel comic.
+          </p>
+          <p>
+            <span lang="ja">社畜</span> (<i lang="ja-Latn">shachiku</i>) literally means “company
+            livestock”, and it’s Japanese slang for a corporate slave. She’s a system engineer at a
+            company that treats its people like one: endless overtime, hardly a day off, clients who
+            keep changing their minds, a sales department that promises too much, an unreasonable
+            boss, and a newbie junior who needs tutoring on top of it all.
+          </p>
+          <p>As a developer, I find it a little too relatable right now.</p>
         </div>
-      </div>
-    </section>
-
-    <!-- Off Duty / Interests -->
-    <section class="mt-12">
-      <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
-        <span class="w-2 h-2 rounded-full bg-indigo-500"></span> Off-Duty Interests
-      </h2>
-      <p class="text-slate-400 text-sm leading-relaxed mb-4">
-        When I'm not staring at a terminal or debugging compilation errors, you can usually find me doing a few other things:
-      </p>
-      <ul class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-slate-300">
-        <li class="flex items-center gap-2">
-          <span class="text-indigo-500">🎮</span> Handheld gaming & classic RPG randomizers
-        </li>
-        <li class="flex items-center gap-2">
-          <span class="text-indigo-500">📖</span> Catching up on manga and light novels
-        </li>
-        <li class="flex items-center gap-2">
-          <span class="text-indigo-500">🍜</span> Hunting down the spiciest local noodles
-        </li>
-        <li class="flex items-center gap-2">
-          <span class="text-indigo-500">🚲</span> Getting some fresh air on two wheels
-        </li>
-      </ul>
-    </section>
-
-    <footer class="mt-16 pt-8 border-t border-slate-900 text-center">
-      <a href="/blog" class="text-sm text-indigo-400 hover:text-indigo-300 inline-flex items-center gap-1 transition">
-        Read my blog posts <span class="text-xs">→</span>
-      </a>
-    </footer>
-
-  </main>
+      </section>
+    </div>
+  </div>
 </Layout>
+
+<style>
+  .photo {
+    display: block;
+    width: min(100%, 19rem);
+    padding: 0.75rem 0.75rem 2.75rem;
+    border-radius: 3px;
+    background: oklch(99.5% 0.003 90);
+    box-shadow:
+      0 0 0 1px oklch(25% 0.04 10 / 0.08),
+      0 2px 4px oklch(25% 0.05 10 / 0.18),
+      0 1.25rem 2.25rem -0.8rem oklch(25% 0.08 10 / 0.4);
+    rotate: -2.5deg;
+  }
+
+  .photo :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .photo {
+      transition: rotate 350ms cubic-bezier(0.2, 0.9, 0.3, 1.15);
+    }
+
+    .photo:hover {
+      rotate: 1deg;
+    }
+  }
+</style>

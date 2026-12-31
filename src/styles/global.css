@@ -1,16 +1,158 @@
-@import "tailwindcss";
-@plugin "@tailwindcss/typography";
+@import 'tailwindcss';
+@import '@fontsource-variable/outfit';
+@import '@fontsource-variable/fira-code';
+@plugin '@tailwindcss/typography';
 
-@import "@fontsource/outfit/300.css";
-@import "@fontsource/outfit/400.css";
-@import "@fontsource/outfit/500.css";
-@import "@fontsource/outfit/600.css";
-@import "@fontsource/outfit/700.css";
+@theme static {
+  --font-sans: 'Outfit Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Fira Code Variable', ui-monospace, monospace;
 
-@import "@fontsource/fira-code/400.css";
-@import "@fontsource/fira-code/500.css";
+  --color-page: light-dark(oklch(100% 0 0), oklch(24% 0.012 265));
+  --color-panel: light-dark(oklch(97% 0.004 265), oklch(28.5% 0.014 265));
+  --color-line: light-dark(oklch(90% 0.006 265), oklch(38% 0.016 265));
+  --color-ink: light-dark(oklch(22% 0.025 265), oklch(96% 0.004 265));
+  --color-soft: light-dark(oklch(45% 0.02 265), oklch(78% 0.012 265));
+  --color-brand: light-dark(oklch(49% 0.185 29), oklch(76% 0.13 35));
 
-@theme {
-  --font-sans: "Outfit", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "Fira Code", ui-monospace, monospace;
+  --cloud-pink: light-dark(oklch(91% 0.075 355), oklch(35% 0.085 355));
+  --cloud-peach: light-dark(oklch(93% 0.07 70), oklch(34% 0.055 60));
+  --cloud-lilac: light-dark(oklch(94% 0.045 300), oklch(31% 0.065 300));
+  --cloud-sky: light-dark(oklch(92% 0.06 235), oklch(34% 0.07 245));
+  --cloud-mint: light-dark(oklch(93% 0.06 165), oklch(33% 0.055 170));
+
+  --container-wide: 84rem;
+}
+
+/* The site is light unless the visitor switches it; the header button updates the <meta>. */
+:root {
+  color-scheme: light;
+  accent-color: var(--color-brand);
+  scroll-padding-top: 6rem;
+
+  &:has(> head > meta[name='color-scheme'][content='dark']) {
+    color-scheme: dark;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  :root {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-page);
+  }
+
+  /* Soft clouds of colour behind every page. They stay put while the page scrolls. */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(min(55rem, 105vw) 38rem at 4% -4%, var(--cloud-pink), transparent 72%),
+      radial-gradient(min(50rem, 105vw) 40rem at 98% 6%, var(--cloud-peach), transparent 72%),
+      radial-gradient(min(48rem, 105vw) 38rem at 62% 48%, var(--cloud-lilac), transparent 72%),
+      radial-gradient(min(56rem, 105vw) 42rem at 0% 92%, var(--cloud-sky), transparent 72%),
+      radial-gradient(min(52rem, 105vw) 40rem at 100% 104%, var(--cloud-mint), transparent 72%);
+    pointer-events: none;
+  }
+
+  body {
+    color: var(--color-ink);
+    overflow-wrap: break-word;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background: light-dark(oklch(88% 0.08 35), oklch(45% 0.12 30));
+  }
+}
+
+@utility shell {
+  width: min(100% - 2.5rem, var(--container-wide));
+  margin-inline: auto;
+}
+
+@utility link {
+  color: var(--color-brand);
+  font-weight: 500;
+  text-underline-offset: 0.25em;
+
+  &:hover {
+    text-decoration-line: underline;
+  }
+}
+
+.post-body {
+  --tw-prose-body: var(--color-ink);
+  --tw-prose-headings: var(--color-ink);
+  --tw-prose-lead: var(--color-soft);
+  --tw-prose-links: var(--color-brand);
+  --tw-prose-bold: var(--color-ink);
+  --tw-prose-counters: var(--color-soft);
+  --tw-prose-bullets: var(--color-soft);
+  --tw-prose-hr: var(--color-line);
+  --tw-prose-quotes: var(--color-ink);
+  --tw-prose-quote-borders: var(--color-brand);
+  --tw-prose-captions: var(--color-soft);
+  --tw-prose-code: var(--color-ink);
+  --tw-prose-th-borders: var(--color-line);
+  --tw-prose-td-borders: var(--color-line);
+
+  /* Text keeps a readable measure; pictures use the full column. */
+  max-width: none;
+
+  & > * {
+    max-width: 68ch;
+  }
+
+  /* Wide tables scroll on their own instead of widening the page. */
+  & > table {
+    display: block;
+    overflow-x: auto;
+  }
+
+  & :is(th, td) {
+    min-width: 7rem;
+  }
+
+  & > :is(figure, pre) {
+    max-width: none;
+  }
+
+  & :not(pre) > code {
+    padding: 0.15em 0.4em;
+    border-radius: 0.3rem;
+    background: var(--color-panel);
+    font-weight: 400;
+
+    &::before,
+    &::after {
+      content: none;
+    }
+  }
 }

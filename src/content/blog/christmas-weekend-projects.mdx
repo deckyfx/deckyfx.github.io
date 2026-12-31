@@ -1,0 +1,125 @@
+---
+title: Some projects I updated this Christmas weekend
+description: A desktop-like file manager, a faster manga server, safer shell history clean-up, a brand new download manager, and six search engines behind one box.
+date: 2026-12-31
+tags: [bun, self-hosted, homelab]
+---
+
+import ProjectPhotos from '../../components/ProjectPhotos.astro';
+
+This started as a Christmas weekend of updates and ran until New Year’s Eve. It touched five projects, one of which didn’t exist before December 20.
+
+They have one thing in common: Bun 1.5 came out on December 18, and four of them now run on it. That upgrade gave me the best numbers of the holiday and also the nastiest bug, so it gets its own section at the end.
+
+## Anpan OS
+
+[Anpan OS](https://github.com/deckyfx/anpan-os) is my home server dashboard. It runs Docker Compose apps, manages files and takes backups, all from one program. It got three releases, 0.18 to 0.20, and most of the work went into the file manager.
+
+<ProjectPhotos
+  slug="anpan-os"
+  caption="Anpan OS 0.20 on a demo server with made-up apps and files."
+/>
+
+It now works like the one on your desktop. Click selects, double-click opens, and dragging from empty space draws a selection box. You can rename a batch of files with a live preview, sort by any column, and drag files onto a folder to move them. Every drop asks first, because a slip of the mouse on a server is not the same as one on a laptop.
+
+There is also a music player that keeps playing while you move around the app, a light theme, and a change you won’t see: work in a folder that belongs to a user is now done as that user instead of as root.
+
+Anpan OS itself still runs as root, which it needs for Docker, and macOS gets less testing than Linux.
+
+## Manga Reader
+
+[Manga Reader](https://github.com/deckyfx/manga-reader) translates Japanese manga in the browser. The Chrome extension reads single speech bubbles; with your own server it translates whole pages and letters the English back into the art.
+
+<ProjectPhotos
+  slug="manga-reader"
+  caption="The extension on an AI-generated sample page, and the server’s Studio with a page of Utsura Nain Desu."
+  flip
+/>
+
+This one had a quiet holiday. Server 0.1.9 moved to Bun 1.5 and now starts in 10 ms instead of 58 ms. Just before that, 0.1.8 added sign-in through any OpenID Connect provider. It only lets you into an account you have already linked, and never creates one.
+
+If you try it, bring a good translator. The built-in model works, but DeepL, Sugoi or a local language model does better.
+
+## Atuin Web UI
+
+[Atuin](https://atuin.sh) keeps your shell history in a database and syncs it between machines. [Atuin Web UI](https://github.com/deckyfx/atuin-webui) shows what’s in there and helps you clean it up. It went from 0.1.7 to 0.1.10 in two days.
+
+<ProjectPhotos slug="atuin-webui" caption="Atuin Web UI 0.1.10 with demo history." />
+
+Clean-ups now run as jobs on the server, so a big one survives a page reload and can be stopped. Every number on the overview opens the commands behind it.
+
+The interesting part was “delete my failed commands”. Atuin deletes by the text of a command, and takes every run of it. Remove the `git push` that failed and you also lose all the ones that worked. So the clean-up only takes commands that failed every single time, and tells you what it left alone. On the demo data, 386 failed runs come down to just 15 commands that are safe to remove.
+
+Deleting `ls` has a similar trap: matched by prefix, it would take `lsof` with it. Those are held back too.
+
+## Hoard
+
+[Hoard](https://github.com/hoard-server/hoard) is the new one. It’s a download manager that lives on the server: send it a link from the dashboard or from Chrome, and the server does the rest. The first commit was on December 20, and 41 pull requests later it handles files, videos, streams and torrents.
+
+<ProjectPhotos slug="hoard" caption="Hoard with invented downloads, speeds and peers." flip />
+
+Torrents came last and brought the best lesson. A finished torrent can go on uploading, and I didn’t want it to take the disk space twice. So Hoard gives the file a second name, a hard link, instead of making a copy.
+
+But two names still mean one file. If you edited the finished file and it got longer, aria2 would cut it back to the torrent’s size the next time the upload started. A feature meant to save space could damage your own file. Hoard now checks the size before aria2 is allowed to open it, and that fix went in before the feature did.
+
+There’s no release yet, but the source is public. Two warnings for when you do try it: it has no HTTPS of its own, and no VPN, so torrent peers see your address.
+
+## Edge Search
+
+Edge Search is a small private search page on Cloudflare Workers. It asks official search APIs, and I tell them which country and language I want instead of letting them guess from my IP address.
+
+<ProjectPhotos
+  slug="edge-search"
+  caption="Compare mode and image search, with sample data. Photos from Lorem Picsum."
+/>
+
+It has a new design, a usage page, and three more engines: Tavily, Firecrawl and TinyFish join Google, Brave and Exa. The new compare mode sends one query to several of them, shows how long each took and which results they share, and lets me vote for the best.
+
+It also had a fallback that didn’t fall back. When one engine’s free allowance runs out, the next should take over. Brave says “payment required” (402) when that happens, and my code only knew “too many requests” (429). So the search would have stopped with an error in exactly the case the fallback was written for.
+
+It’s built for a single user, and the source is private.
+
+## Bun 1.5, the good and the bad
+
+Bun 1.5 can compile a program to machine code ahead of time. Three of these projects ship as a single file, and all three got smaller and started faster:
+
+| Project      | Size before | Size now | Start before | Start now               |
+| ------------ | ----------- | -------- | ------------ | ----------------------- |
+| Anpan OS     | 117 MB      | 100 MB   | 120–175 ms   | 27 ms                   |
+| Manga Reader | 190 MB      | 167 MB   | 58 ms        | 10 ms                   |
+| Atuin Web UI | 155 MB      | 74 MB    | not noted    | about a third of before |
+
+All measured on Linux x64. Anpan OS also dropped from about 82 MB of memory to 61 MB while idle, in exchange for 3 to 6% less peak throughput.
+
+Then the bad part. The build finished without a word, and the program was broken. These apps carry their database migrations as `.sql` files, imported as text. With any build plugin present, and Tailwind’s is one, Bun 1.5.0 put the **path** of each file into the program instead of its contents. A fresh install would then try to run something like `/$bunfs/root/0009.sql` as SQL.
+
+Anpan OS found it first, thanks to a test that starts every new build on an empty data folder. Then the same bug turned up in two more projects. The fix is a small plugin, listed before the others, that loads those files itself:
+
+```ts
+import type { BunPlugin } from 'bun';
+import { dirname, resolve } from 'node:path';
+
+const textImports: BunPlugin = {
+  name: 'text-imports',
+  setup(build) {
+    build.onResolve({ filter: /.*/ }, (args) => {
+      if (args.with?.type !== 'text') return undefined;
+      return { path: resolve(dirname(args.importer), args.path), namespace: 'text-import' };
+    });
+    build.onLoad({ filter: /.*/, namespace: 'text-import' }, async (args) => ({
+      contents: `export default ${JSON.stringify(await Bun.file(args.path).text())};`,
+      loader: 'js',
+    }));
+  },
+};
+```
+
+If you ship compiled Bun programs, start each build once on an empty folder before you publish it. A build that succeeds only tells you that it built.
+
+The other catch is that ahead-of-time builds can’t cross-compile, so every platform now needs its own machine in CI.
+
+## Next
+
+Hoard needs its first release. After a few weeks of votes, Edge Search should be able to tell me which engine wins. And this site got its own holiday update: wider, brighter, and on Bun 1.5 too.
+
+Happy New Year!

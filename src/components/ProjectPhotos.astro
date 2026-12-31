@@ -1,0 +1,26 @@
+---
+/** A featured project's stack of screenshots, for use inside a post. */
+import { featured } from '../data/projects';
+import PhotoStack from './PhotoStack.astro';
+
+interface Props {
+  slug: string;
+  caption: string;
+  flip?: boolean;
+}
+
+const { slug, caption, flip } = Astro.props;
+const project = featured.find((candidate) => candidate.slug === slug);
+if (!project) throw new Error(`No featured project is called "${slug}"`);
+---
+
+<figure class="not-prose my-10">
+  <PhotoStack
+    shots={project.shots}
+    hue={project.hue}
+    name={project.name}
+    sizes="(min-width: 1024px) 48rem, 80vw"
+    flip={flip}
+  />
+  <figcaption class="text-soft mt-3 text-base">{caption}</figcaption>
+</figure>
